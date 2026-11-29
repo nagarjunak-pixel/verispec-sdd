@@ -1,9 +1,9 @@
-# VeriSpec-SDD (`v1.0.0`)
+# VeriSpec-SDD (`v1.1.0`)
 
-**Executable `SPEC.md` State-Machine Compiler, C++20 Finite-State Reachability / Deadlock / Livelock Prover & Hypothesis / TypeScript Property-Test Synthesizer (`CLI · FastAPI :8200 · MCP Server · React 18 Workbench`)**
+**Executable `SPEC.md` State-Machine Compiler, C++20 Finite-State Reachability / Deadlock / Livelock Prover, `ReproCue` Subsystem Witness Synthesizer & External Boundary Verifier (`CLI · FastAPI :8200 · MCP Server · React 18 Workbench`)**
 
 [![CI](https://github.com/nagarjunak-pixel/verispec-sdd/actions/workflows/ci.yml/badge.svg)](https://github.com/nagarjunak-pixel/verispec-sdd/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v1.0.0-0284c7)](https://github.com/nagarjunak-pixel/verispec-sdd/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-0284c7)](https://github.com/nagarjunak-pixel/verispec-sdd/releases/tag/v1.1.0)
 [![Coverage](https://img.shields.io/badge/branch%20coverage-98.01%25-10b981)](https://github.com/nagarjunak-pixel/verispec-sdd)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
 
@@ -108,6 +108,9 @@ flowchart LR
    - **FastAPI Control Plane (`:8200`):** `/health`, `/metrics` (Prometheus), `/api/v1/compile`, `/api/v1/verify`, `/api/v1/synth`, `/api/v1/check-trace`, `/api/v1/demo`, `/api/v1/bench`
    - **Model Context Protocol (`.mcp.json`):** `verispec_compile_spec`, `verispec_verify_spec`, `verispec_synthesize_tests`, `verispec_check_trace` over newline-delimited JSON-RPC 2.0 stdio
    - **Workbench UI (`ui/`):** React 18 + TypeScript + Vite side-by-side `SPEC.md` editor, C++20 reachability/SCC state table, and live Hypothesis/Vitest code viewer
+5. **`v1.1.0` Additions — `ReproCue` Subsystem FSM Witness Synthesis & External Completion Gate (`src/verispec/verifier/repro_cue_fsm.py`):**
+   - `synthesize_repro_cue_witness` (`POST /api/v1/repro-witness`, grounded in `ReproCue`, `arXiv:2611.34142`): Synthesizes shortest-BFS reproduction paths to target subsystem states while upgrading observed runtime events from `inferred` to `witnessed`.
+   - `verify_external_test_completion` (`POST /api/v1/verify-completion`, grounded in *Markdown Is Not a Firewall*, `arXiv:2611.27112`): Evaluates immutable out-of-sandbox public and hidden-holdout test receipts to block false self-reported agent test passes.
 
 ---
 

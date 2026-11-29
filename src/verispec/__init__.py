@@ -2,6 +2,23 @@
 
 from __future__ import annotations
 
-__version__ = "1.0.0"
+from verispec.verifier.repro_cue_fsm import (
+    ExternalCompletionVerdict,
+    ExternalTestReceipt,
+    ReproCueWitnessReport,
+    ReproWitnessEdge,
+    synthesize_repro_cue_witness,
+    verify_external_test_completion,
+)
 
-__all__ = ["__version__"]
+__version__ = "1.1.0"
+
+__all__ = [
+    "ExternalCompletionVerdict",
+    "ExternalTestReceipt",
+    "ReproCueWitnessReport",
+    "ReproWitnessEdge",
+    "__version__",
+    "synthesize_repro_cue_witness",
+    "verify_external_test_completion",
+]

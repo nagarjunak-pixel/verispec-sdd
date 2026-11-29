@@ -22,6 +22,13 @@ from verispec.types import (
     VerificationReport,
 )
 from verispec.verifier import verify_spec, verify_trace
+from verispec.verifier.repro_cue_fsm import (
+    ExternalCompletionVerdict,
+    ExternalTestReceipt,
+    ReproCueWitnessReport,
+    synthesize_repro_cue_witness,
+    verify_external_test_completion,
+)
 
 
 class MarkdownSpecRequest(BaseModel):
@@ -37,6 +44,19 @@ class CheckTraceRequest(BaseModel):
     markdown: str = Field(..., min_length=1)
     steps: list[TraceStep]
     require_terminal: bool = False
+
+
+class ReproWitnessRequest(BaseModel):
+    markdown: str = Field(..., min_length=1)
+    target_state: str = Field(..., min_length=1)
+    observed_events: list[str] = Field(default_factory=list)
+
+
+class VerifyCompletionRequest(BaseModel):
+    agent_claimed_all_passed: bool = True
+    external_receipts: list[ExternalTestReceipt] = Field(default_factory=list)
+    require_hidden_holdout: bool = True
+    min_hidden_pass_rate: float = Field(default=1.0, ge=0.0, le=1.0)
 
 
 class _RuntimeMetrics:
@@ -138,6 +158,28 @@ def create_app() -> FastAPI:
         num_states: int = 2000, trace_len: int = 25000
     ) -> dict[str, float | int | str]:
         return benchmark_kernels(num_states=num_states, trace_len=trace_len)
+
+    @api.post("/api/v1/repro-witness", response_model=ReproCueWitnessReport)
+    def repro_witness_endpoint(req: ReproWitnessRequest) -> ReproCueWitnessReport:
+        spec = _compile_or_422(req.markdown)
+        try:
+            return synthesize_repro_cue_witness(
+                spec, req.target_state, observed_events=req.observed_events
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @api.post("/api/v1/verify-completion", response_model=ExternalCompletionVerdict)
+    def verify_completion_endpoint(req: VerifyCompletionRequest) -> ExternalCompletionVerdict:
+        try:
+            return verify_external_test_completion(
+                agent_claimed_all_passed=req.agent_claimed_all_passed,
+                external_receipts=req.external_receipts,
+                require_hidden_holdout=req.require_hidden_holdout,
+                min_hidden_pass_rate=req.min_hidden_pass_rate,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     return api
 
