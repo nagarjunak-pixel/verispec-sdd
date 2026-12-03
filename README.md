@@ -111,6 +111,8 @@ flowchart LR
 5. **`v1.1.0` Additions — `ReproCue` Subsystem FSM Witness Synthesis & External Completion Gate (`src/verispec/verifier/repro_cue_fsm.py`):**
    - `synthesize_repro_cue_witness` (`POST /api/v1/repro-witness`, grounded in `ReproCue`, `arXiv:2611.34142`): Synthesizes shortest-BFS reproduction paths to target subsystem states while upgrading observed runtime events from `inferred` to `witnessed`.
    - `verify_external_test_completion` (`POST /api/v1/verify-completion`, grounded in *Markdown Is Not a Firewall*, `arXiv:2611.27112`): Evaluates immutable out-of-sandbox public and hidden-holdout test receipts to block false self-reported agent test passes.
+6. **`v1.2.0` Additions — Cross-Tool Repository Instruction Clash Detector (`src/verispec/verifier/instruction_clash_auditor.py`):**
+   - `audit_instruction_clashes` (`POST /api/v1/audit-instructions`, grounded in *Context Clash*, `arXiv:2612.00485`): Extracts atomic mocking, package-manager, static-typing, and branch-workflow directives across `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `copilot-instructions.md` to catch contradictory agent rules and oversized instruction files.
 
 ---
 

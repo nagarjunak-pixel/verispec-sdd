@@ -22,6 +22,10 @@ from verispec.types import (
     VerificationReport,
 )
 from verispec.verifier import verify_spec, verify_trace
+from verispec.verifier.instruction_clash_auditor import (
+    InstructionClashReport,
+    audit_instruction_clashes,
+)
 from verispec.verifier.repro_cue_fsm import (
     ExternalCompletionVerdict,
     ExternalTestReceipt,
@@ -57,6 +61,11 @@ class VerifyCompletionRequest(BaseModel):
     external_receipts: list[ExternalTestReceipt] = Field(default_factory=list)
     require_hidden_holdout: bool = True
     min_hidden_pass_rate: float = Field(default=1.0, ge=0.0, le=1.0)
+
+
+class InstructionClashRequest(BaseModel):
+    instruction_files: dict[str, str]
+    max_recommended_lines: int = Field(default=150, ge=10, le=5000)
 
 
 class _RuntimeMetrics:
@@ -177,6 +186,16 @@ def create_app() -> FastAPI:
                 external_receipts=req.external_receipts,
                 require_hidden_holdout=req.require_hidden_holdout,
                 min_hidden_pass_rate=req.min_hidden_pass_rate,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @api.post("/api/v1/audit-instructions", response_model=InstructionClashReport)
+    def audit_instructions_endpoint(req: InstructionClashRequest) -> InstructionClashReport:
+        try:
+            return audit_instruction_clashes(
+                req.instruction_files,
+                max_recommended_lines=req.max_recommended_lines,
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc

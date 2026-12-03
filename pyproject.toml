@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "verispec-sdd"
-version = "1.1.0"
+version = "1.2.0"
 description = "Executable SPEC.md State-Machine Compiler, C++20 Finite-State Reachability/Deadlock/Livelock Prover & Hypothesis/TypeScript Property-Test Synthesizer with FastAPI & MCP Server"
 readme = "README.md"
 license = { text = "MIT" }
