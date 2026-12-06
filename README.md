@@ -1,9 +1,9 @@
-# VeriSpec-SDD (`v1.1.0`)
+# VeriSpec-SDD (`v1.3.0`)
 
-**Executable `SPEC.md` State-Machine Compiler, C++20 Finite-State Reachability / Deadlock / Livelock Prover, `ReproCue` Subsystem Witness Synthesizer & External Boundary Verifier (`CLI · FastAPI :8200 · MCP Server · React 18 Workbench`)**
+**Executable `SPEC.md` State-Machine Compiler, C++20 Finite-State Reachability / Deadlock / Livelock Prover, Shadow-to-AST Invariant Promoter & External Boundary Verifier (`CLI · FastAPI :8200 · MCP Server · React 18 Workbench`)**
 
 [![CI](https://github.com/nagarjunak-pixel/verispec-sdd/actions/workflows/ci.yml/badge.svg)](https://github.com/nagarjunak-pixel/verispec-sdd/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v1.1.0-0284c7)](https://github.com/nagarjunak-pixel/verispec-sdd/releases/tag/v1.1.0)
+[![Release](https://img.shields.io/badge/release-v1.3.0-0284c7)](https://github.com/nagarjunak-pixel/verispec-sdd/releases/tag/v1.3.0)
 [![Coverage](https://img.shields.io/badge/branch%20coverage-98.01%25-10b981)](https://github.com/nagarjunak-pixel/verispec-sdd)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
 
@@ -113,6 +113,8 @@ flowchart LR
    - `verify_external_test_completion` (`POST /api/v1/verify-completion`, grounded in *Markdown Is Not a Firewall*, `arXiv:2611.27112`): Evaluates immutable out-of-sandbox public and hidden-holdout test receipts to block false self-reported agent test passes.
 6. **`v1.2.0` Additions — Cross-Tool Repository Instruction Clash Detector (`src/verispec/verifier/instruction_clash_auditor.py`):**
    - `audit_instruction_clashes` (`POST /api/v1/audit-instructions`, grounded in *Context Clash*, `arXiv:2612.00485`): Extracts atomic mocking, package-manager, static-typing, and branch-workflow directives across `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `copilot-instructions.md` to catch contradictory agent rules and oversized instruction files.
+7. **`v1.3.0` Additions — Shadow-to-AST Invariant Promoter (`src/verispec/verifier/invariant_promoter.py`):**
+   - `ShadowInvariantPromoter` & `evaluate_python_ast_candidate` (`POST /api/v1/promote-invariants` & `POST /api/v1/ast-invariant-check`): Implements the `Argue -> Capture -> Codify -> Prove` loop at `400 PRs/week`, testing deterministic Python `ast` candidate gates in shadow mode against LLM/human review verdicts using exact 95% Wilson score lower bounds and false-positive/false-negative ceilings before promoting zero-token CI checks.
 
 ---
 

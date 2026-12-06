@@ -26,6 +26,14 @@ from verispec.verifier.instruction_clash_auditor import (
     InstructionClashReport,
     audit_instruction_clashes,
 )
+from verispec.verifier.invariant_promoter import (
+    AstCheckKind,
+    AstCheckResult,
+    InvariantPromotionPortfolioReport,
+    ShadowInvariantPromoter,
+    ShadowRuleCandidate,
+    evaluate_python_ast_candidate,
+)
 from verispec.verifier.repro_cue_fsm import (
     ExternalCompletionVerdict,
     ExternalTestReceipt,
@@ -66,6 +74,20 @@ class VerifyCompletionRequest(BaseModel):
 class InstructionClashRequest(BaseModel):
     instruction_files: dict[str, str]
     max_recommended_lines: int = Field(default=150, ge=10, le=5000)
+
+
+class AstCheckRequest(BaseModel):
+    rule_kind: AstCheckKind
+    source_code: str = Field(..., min_length=1)
+
+
+class InvariantPromotionRequest(BaseModel):
+    rules: list[ShadowRuleCandidate]
+    min_shadow_samples: int = Field(default=20, ge=1, le=10000)
+    min_wilson_agreement_lb: float = Field(default=0.85, gt=0.0, le=1.0)
+    max_false_positive_rate: float = Field(default=0.03, ge=0.0, le=1.0)
+    max_false_negative_rate: float = Field(default=0.06, ge=0.0, le=1.0)
+    weekly_pr_volume: int = Field(default=400, ge=1, le=100000)
 
 
 class _RuntimeMetrics:
@@ -197,6 +219,26 @@ def create_app() -> FastAPI:
                 req.instruction_files,
                 max_recommended_lines=req.max_recommended_lines,
             )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @api.post("/api/v1/ast-invariant-check", response_model=AstCheckResult)
+    def ast_invariant_check_endpoint(req: AstCheckRequest) -> AstCheckResult:
+        return evaluate_python_ast_candidate(req.rule_kind, req.source_code)
+
+    @api.post("/api/v1/promote-invariants", response_model=InvariantPromotionPortfolioReport)
+    def promote_invariants_endpoint(
+        req: InvariantPromotionRequest,
+    ) -> InvariantPromotionPortfolioReport:
+        try:
+            promoter = ShadowInvariantPromoter(
+                min_shadow_samples=req.min_shadow_samples,
+                min_wilson_agreement_lb=req.min_wilson_agreement_lb,
+                max_false_positive_rate=req.max_false_positive_rate,
+                max_false_negative_rate=req.max_false_negative_rate,
+                weekly_pr_volume=req.weekly_pr_volume,
+            )
+            return promoter.evaluate_portfolio(req.rules)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
